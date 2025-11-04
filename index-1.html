@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>اختبار الأمن السيبراني — أسبوع التوعية</title>
+  <style>
+    body{font-family:Tahoma, Arial;direction:rtl;padding:20px;background:#f4f7fb;color:#0b2744}
+    .card{background:white;padding:18px;border-radius:10px;box-shadow:0 6px 18px rgba(11,39,68,.08);max-width:760px;margin:12px auto}
+    h1{margin:0 0 12px;font-size:20px}
+    .q{margin:12px 0;padding:12px;border-radius:8px;border:1px solid #e6eef7}
+    .options button{display:block;margin:8px 0;padding:10px;border-radius:6px;border:1px solid #d1e6ff;background:#fff;cursor:pointer;text-align:right}
+    .options button.correct{border-color:green;background:#e9fff0}
+    .options button.wrong{border-color:#ff6b6b;background:#fff0f0}
+    .result{padding:12px;margin-top:12px;border-radius:8px;background:#eef9ff}
+    .hint{font-size:13px;color:#234}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>اختبار سريع: كم تعرف عن الأمن السيبراني؟</h1>
+    <div id="quiz"></div>
+    <div style="text-align:center;margin-top:14px;">
+      <button id="submit">أرسل الإجابات</button>
+      <button id="restart" style="display:none;margin-left:8px;">أعد المحاولة</button>
+    </div>
+    <div id="out" class="result" style="display:none;"></div>
+  </div>
+
+<script>
+const questions = [
+  {
+    q:"لو وصلك رابط عبر رسالة من جهة مجهولة يطلب تحديث بياناتك.. ماذا تفعل؟",
+    opts:["أفتح الرابط فوراً","أتأكد من عنوان المرسل وأدخل الموقع يدوياً","أرسل كل البيانات لأنّ الرسالة عاجلة"],
+    a:1,
+    hint:"لا تدخل بياناتك عبر رابط غير موثوق. اكتب عنوان الموقع بنفسك أو اتصل بالجهة."
+  },
+  {
+    q:"ما هو الحد الأدنى الموصى به لطول كلمة المرور القوية؟",
+    opts:["4 أحرف","8 أحرف","12 حرف أو أكثر"],
+    a:2,
+    hint:"كلما زاد الطول زادت الصعوبة على المهاجمين."
+  },
+  {
+    q:"هل مشاركة رمز التحقق (OTP) مع شخص تطلبه في رسالة آمنة؟",
+    opts:["نعم إن قال إنه من البنك","لا أبداً","نعم إن الشخص ضروري"],
+    a:1,
+    hint:"رموز التحقق سريّة ولا تُشارك مع أحد."
+  },
+  {
+    q:"ما الطريقة الأفضل لتخزين كلمات المرور؟",
+    opts:["نفس كلمة المرور لكل الخدمات","في ملف نصي على سطح المكتب","مُدير كلمات مرور (Password Manager) موثوق"],
+    a:2,
+    hint:"مدير كلمات المرور يخلق ويخزن كلمات قوية ويفتحها لك بأمان."
+  },
+  {
+    q:"هل تحديث النظام والبرامج مهم؟",
+    opts:["لا، مزعج فقط","نعم، لأنه يصلح ثغرات أمنية","فقط إن ظهرت مشكلة"],
+    a:1,
+    hint:"التحديثات تصحح ثغرات قد يستغلها المهاجمون."
+  }
+];
+
+const quizDiv = document.getElementById('quiz');
+questions.forEach((item, idx)=>{
+  const d = document.createElement('div'); d.className='q';
+  d.innerHTML = `<strong>س${idx+1}:</strong> ${item.q}<div class="options"></div><div class="hint" style="display:none"></div>`;
+  const optsDiv = d.querySelector('.options');
+  item.opts.forEach((opt,i)=>{
+    const btn = document.createElement('button');
+    btn.type='button';
+    btn.innerText = opt;
+    btn.onclick = ()=> {
+      // mark selected per question
+      d.querySelectorAll('button').forEach(b=>b.style.outline='');
+      btn.style.outline='3px solid rgba(10,100,200,.12)';
+      d.dataset.selected = i;
+    };
+    optsDiv.appendChild(btn);
+  });
+  quizDiv.appendChild(d);
+});
+
+document.getElementById('submit').onclick = ()=>{
+  let score=0;
+  document.querySelectorAll('.q').forEach((d,i)=>{
+    const sel = d.dataset.selected;
+    const buttons = d.querySelectorAll('button');
+    if(typeof sel !== 'undefined'){
+      if(Number(sel)===questions[i].a){
+        score++;
+        buttons[sel].classList.add('correct');
+      } else {
+        buttons[sel].classList.add('wrong');
+        buttons[questions[i].a].classList.add('correct');
+      }
+    } else {
+      d.querySelector('.hint').style.display='block';
+      d.querySelector('.hint').innerText = 'لم تختر إجابة — تذكّر: ' + questions[i].hint;
+      // reveal correct
+      buttons[questions[i].a].classList.add('correct');
+    }
+  });
+  const out = document.getElementById('out');
+  out.style.display='block';
+  out.innerHTML = `<strong>نتيجتك: ${score} من ${questions.length}</strong>
+  <p>${score===questions.length ? 'ممتاز!':'حاول تحسّن معلوماتك أكثر — راجع التلميحات أسفل الأسئلة.'}</p>`;
+  document.getElementById('submit').style.display='none';
+  document.getElementById('restart').style.display='inline-block';
+};
+
+document.getElementById('restart').onclick = ()=>{
+  location.reload();
+};
+</script>
+</body>
+</html>
